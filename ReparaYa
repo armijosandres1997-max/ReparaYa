@@ -1,0 +1,35 @@
+name: Crear APK de prueba
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ReparaYA_Android_Proyecto.zip'
+      - '.github/workflows/prueba-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Descomprimir proyecto
+        run: unzip -o ReparaYA_Android_Proyecto.zip -d proyecto
+
+      - name: Compilar APK
+        working-directory: proyecto/ReparaYA
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReparaYA-apk-prueba
+          path: proyecto/ReparaYA/app/build/outputs/apk/debug/app-debug.apk
